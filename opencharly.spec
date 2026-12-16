@@ -1,12 +1,13 @@
 # opencharly.spec — the native RPM for the `charly` CLI (Fedora / rpm-family).
 #
-# Built by charly's localpkg mechanism AND the release-artifact path through ONE
-# shared build.yml distro.fedora.format.rpm.local_pkg.build_template: the charly
-# binary AND the welded command plugins are built on the HOST (prebuilt bin/charly +
-# the pkg/host-command-plugins.txt set, or a go-build fallback) and bind-mounted into
-# a fedora container as the ovbin (charly binary) + ovplugins (plugin dir) defines;
-# rpmbuild here just packages them. The package version is the binary's own CalVer,
-# passed as the ovver define, so `rpm -q opencharly` always agrees with `charly version`.
+# The `.rpm` that ships is built by the `charly release-package` command plugin (nFPM)
+# from the charly release binary and `packaging/charly.yml`'s `packaging:` section;
+# `opencharly/charly-fedora` runs it through `opencharly/.github`'s shared
+# `package-build.yml` workflow, which does not read this spec. This spec packages a
+# prebuilt charly binary (`ovbin`) + welded command plugins (`ovplugins`, the
+# scripts/host-command-plugins.txt set) bind-mounted into a fedora container; rpmbuild
+# here just packages them. The package version is the binary's own CalVer, passed as the
+# ovver define, so `rpm -q opencharly` always agrees with `charly version`.
 #
 # Install: `dnf install ./opencharly-*.rpm` AUTO-RESOLVES every mandatory dep
 # below from the Fedora repos (all present, incl. tailscale). Optional/situational
@@ -68,7 +69,7 @@ dependencies.
 %install
 install -Dm0755 %{ovbin} %{buildroot}%{_bindir}/charly
 # The WELDED command plugins, host-built beside charly and passed in via %{ovplugins}
-# (= the /ovbin/plugins bind mount the rpm build_template stages). They live beside the
+# (= the /ovbin/plugins bind mount). They live beside the
 # binary at /usr/lib/charly/plugins so the core `charly doctor`/`clean`/`settings`/
 # `candy`/`tmux`/`preempt`/`feature`/`vm`/`secrets`/`udev` commands (each an
 # out-of-process command:<word> plugin, NOT compiled in) resolve project-less on the

@@ -1,8 +1,10 @@
 # AGENTS.md — opencharly/pkg-fedora
 
-Native RPM packaging for the `charly` CLI (Fedora / rpm-family). The repo owns
-`opencharly.spec`, which builds the `opencharly` RPM (the `charly` CLI at
-`/usr/bin/charly`).
+RPM packaging material for the `charly` CLI (Fedora / rpm-family). The repo holds
+`opencharly.spec`; the `.rpm` that ships is built by the `charly release-package` command
+plugin (nFPM) from the charly release binary and `packaging/charly.yml`'s `packaging:`
+section, through `opencharly/.github`'s shared `package-build.yml` workflow that
+`opencharly/charly-fedora` calls.
 
 Canonical files:
 
@@ -21,12 +23,14 @@ Canonical files:
 
 ## Build / validate / test
 
-- `task pkg:fedora` — builds a downloadable `.rpm` into `dist/` (the release
-  artifact path).
-- The **localpkg deploy** path builds the RPM on the host (in a fedora container)
-  and `dnf install`s it onto a Fedora `target: vm` / `target: local` — both paths
-  share the SAME `distro.fedora.format.rpm.local_pkg.build_template` in charly's
-  embedded vocabulary.
+- Release build: `charly release-package --formats rpm` (the nFPM command plugin),
+  run by `opencharly/.github`'s `package-build.yml` workflow from
+  `opencharly/charly-fedora`'s `build.yml`; the output is published at
+  opencharly.github.io/charly-fedora.
+- The **localpkg deploy** path installs that published `.rpm` with `dnf` on a Fedora
+  `target: vm` / `target: local`
+  (`distro.fedora.format.rpm.local_pkg` in charly's embedded vocabulary).
+- There is no local build task in this repository.
 - The merge gate is the **org-wide** `charly/pr-validator` (required check
   `validate / validate`, defined in `opencharly/.github`); this repo carries no
   per-repo candy gate.
@@ -36,8 +40,8 @@ Canonical files:
 - Every mandatory runtime OS dependency belongs in the spec's `Requires:` (all
   must be present in the Fedora repos so `dnf install` auto-resolves); the
   situational tools are `Suggests:`.
-- The binary + welded plugins are prebuilt on the host and bind-mounted into the
-  build container; the spec only packages them.
+- `opencharly.spec` packages a prebuilt `charly` binary (`%{ovbin}`) and welded plugins
+  (`%{ovplugins}`); there is no compile step in the spec.
 
 ## Landing
 
