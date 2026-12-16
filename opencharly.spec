@@ -75,7 +75,7 @@ install -Dm0755 %{ovbin} %{buildroot}%{_bindir}/charly
 # out-of-process command:<word> plugin, NOT compiled in) resolve project-less on the
 # installed rpm. discoverBakedPluginWords reads each `.providers` manifest at startup to
 # register the word WITHOUT connecting the plugin (lazy connect on first use). Mirrors
-# the arch PKGBUILD's package() baking + pkg/debian's opencharly.install, off the SAME
+# the arch PKGBUILD's package() baking + pkg-debian's debian/opencharly.install, off the SAME
 # scripts/host-command-plugins.txt set.
 mkdir -p %{buildroot}/usr/lib/charly/plugins
 for f in %{ovplugins}/*.providers; do
